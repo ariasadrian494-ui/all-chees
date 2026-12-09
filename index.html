@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ajedrez Clásico</title>
+  <title>Ajedrez 3D Clásico</title>
   <style>
     :root {
-      --bg: #121417;
-      --panel: #1c2026;
-      --border: #2e343e;
-      --text: #f1f3f5;
-      --muted: #9aa4b2;
-      --light-sq: #e8edf2;
-      --dark-sq: #6c849c;
-      --selected: #f6e05e;
-      --last-move: rgba(246, 224, 94, 0.42);
-      --check: #e53e3e;
+      --bg: #0f1115;
+      --panel: #191d24;
+      --border: #2c3340;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
       --accent: #3b82f6;
+      --wood-frame-1: #3b2314;
+      --wood-frame-2: #24140a;
+      --selected: rgba(250, 204, 21, 0.72);
+      --last-move: rgba(250, 204, 21, 0.34);
+      --check: rgba(220, 38, 38, 0.85);
     }
 
     * {
@@ -28,7 +28,7 @@
     }
 
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at 50% 25%, #1d222c 0%, var(--bg) 75%);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       min-height: 100dvh;
@@ -36,54 +36,51 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      gap: 12px;
+      padding: 10px;
+      gap: 10px;
+      overflow-x: hidden;
     }
 
     .container {
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .header {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
     .title {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       letter-spacing: 0.3px;
     }
 
     .status {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: #93c5fd;
       text-align: right;
     }
 
-    .status.check {
-      color: #fca5a5;
-    }
-
-    .status.over {
-      color: #fde047;
-    }
+    .status.check { color: #fca5a5; }
+    .status.over  { color: #fde047; }
 
     .controls {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1.25fr 0.85fr 0.85fr 0.85fr;
+      gap: 7px;
     }
 
     button, select {
@@ -91,16 +88,15 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.85rem;
+      padding: 8px 6px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+      transition: transform 0.1s ease, background 0.15s ease;
     }
 
-    button:active {
-      transform: scale(0.98);
-    }
+    button:active { transform: scale(0.96); }
 
     button.primary {
       background: var(--accent);
@@ -108,14 +104,49 @@
       color: #fff;
     }
 
-    .board-wrap {
+    /* Escenario con perspectiva 3D */
+    .stage {
       width: 100%;
       aspect-ratio: 1 / 1;
-      border: 2px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+      perspective: 950px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      padding: 4px;
+    }
+
+    .board-frame {
+      width: 96%;
+      height: 96%;
+      padding: 12px;
+      border-radius: 14px;
+      /* Textura de marco de madera */
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 2px,
+          rgba(0, 0, 0, 0.12) 2px,
+          rgba(0, 0, 0, 0.12) 6px
+        ),
+        linear-gradient(145deg, var(--wood-frame-1), var(--wood-frame-2));
+      border: 2px solid #59361f;
+      box-shadow:
+        0 22px 35px rgba(0, 0, 0, 0.72),
+        0 8px 0 #1a0e07,
+        inset 0 1px 2px rgba(255, 220, 185, 0.25);
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Inclinación 3D activa */
+    .stage.view-3d .board-frame {
+      transform: rotateX(28deg) scale(0.97);
+    }
+
+    .stage.view-2d .board-frame {
+      transform: rotateX(0deg) scale(1);
     }
 
     .board {
@@ -124,6 +155,11 @@
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
+      border: 2px solid #1e1108;
+      border-radius: 4px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
     }
 
     .sq {
@@ -132,10 +168,36 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      transform-style: preserve-3d;
     }
 
-    .sq.light { background: var(--light-sq); }
-    .sq.dark  { background: var(--dark-sq); }
+    /* Textura madera clara (arce / roble) */
+    .sq.light {
+      background:
+        repeating-linear-gradient(
+          12deg,
+          rgba(160, 110, 60, 0.07) 0px,
+          rgba(160, 110, 60, 0.07) 2px,
+          transparent 2px,
+          transparent 7px
+        ),
+        radial-gradient(circle at 30% 30%, #f3dfc1 0%, #dfc096 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(92, 58, 28, 0.25);
+    }
+
+    /* Textura madera oscura (nogal) */
+    .sq.dark {
+      background:
+        repeating-linear-gradient(
+          -14deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 2px,
+          rgba(255, 255, 255, 0.03) 2px,
+          rgba(255, 255, 255, 0.03) 8px
+        ),
+        radial-gradient(circle at 35% 30%, #8b5a34 0%, #5e381c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 210, 170, 0.15), inset 0 -1px 3px rgba(0, 0, 0, 0.45);
+    }
 
     .sq.last::after {
       content: "";
@@ -145,59 +207,111 @@
       pointer-events: none;
     }
 
-    .sq.selected {
-      background: var(--selected) !important;
-    }
-
-    .sq.in-check {
-      background: var(--check) !important;
-    }
-
-    .piece {
-      font-size: clamp(26px, 8.5vw, 44px);
-      line-height: 1;
-      z-index: 2;
+    .sq.selected::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--selected);
+      box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.6);
       pointer-events: none;
     }
 
-    .piece.white {
-      color: #ffffff;
-      text-shadow: 0 1px 2px #000, 0 0 2px #000;
+    .sq.in-check::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--check);
+      pointer-events: none;
     }
 
+    /* Piezas con volumen 3D, base y sombra */
+    .piece-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 86%;
+      height: 86%;
+      z-index: 3;
+      pointer-events: none;
+      transition: transform 0.35s ease;
+    }
+
+    /* En modo 3D las piezas se enderezan ligeramente hacia la cámara */
+    .stage.view-3d .piece-wrap {
+      transform: rotateX(-20deg) translateY(-10%);
+    }
+
+    .piece-shadow {
+      position: absolute;
+      bottom: 8%;
+      width: 68%;
+      height: 22%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0) 75%);
+      transform: translateY(3px);
+      z-index: 1;
+    }
+
+    .piece {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(26px, 8.2vw, 42px);
+      line-height: 1;
+      font-weight: 400;
+    }
+
+    /* Acabado marfil esculpido para blancas */
+    .piece.white {
+      background: linear-gradient(180deg, #ffffff 15%, #efe3ce 65%, #cbb593 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 1px 0 #7a5c3c)
+        drop-shadow(0 2px 1px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Acabado ébano pulido para negras */
     .piece.black {
-      color: #111317;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: linear-gradient(180deg, #4b5563 0%, #1f242d 48%, #090b0e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 1px 0 rgba(255, 255, 255, 0.25))
+        drop-shadow(0 2px 2px rgba(0, 0, 0, 0.8));
     }
 
     .hint-dot {
-      width: 28%;
-      height: 28%;
+      width: 30%;
+      height: 30%;
       border-radius: 50%;
-      background: rgba(17, 24, 39, 0.32);
-      z-index: 3;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(30, 41, 59, 0.55) 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      z-index: 4;
       pointer-events: none;
     }
 
     .hint-ring {
       position: absolute;
-      inset: 8%;
-      border: 4px solid rgba(220, 38, 38, 0.65);
+      inset: 9%;
+      border: 3.5px solid rgba(239, 68, 68, 0.85);
       border-radius: 50%;
-      z-index: 3;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+      z-index: 4;
       pointer-events: none;
     }
 
     .coord {
       position: absolute;
       font-size: 9px;
-      font-weight: 700;
-      opacity: 0.7;
+      font-weight: 800;
+      opacity: 0.78;
       pointer-events: none;
+      z-index: 2;
     }
 
-    .sq.light .coord { color: #334155; }
-    .sq.dark .coord  { color: #f8fafc; }
+    .sq.light .coord { color: #5c3a1c; }
+    .sq.dark .coord  { color: #f3dfc1; }
     .coord.rank { top: 2px; left: 3px; }
     .coord.file { bottom: 1px; right: 3px; }
 
@@ -205,12 +319,12 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 12px;
+      padding: 6px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
-      min-height: 36px;
+      font-size: 0.82rem;
+      min-height: 34px;
     }
 
     .captured-list {
@@ -222,16 +336,15 @@
     .promo-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 20;
+      z-index: 30;
+      border-radius: 12px;
     }
 
-    .promo-overlay.active {
-      display: flex;
-    }
+    .promo-overlay.active { display: flex; }
 
     .promo-box {
       background: var(--panel);
@@ -239,10 +352,11 @@
       border-radius: 12px;
       padding: 14px;
       text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
     }
 
     .promo-box p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       margin-bottom: 10px;
       color: var(--muted);
     }
@@ -255,7 +369,7 @@
     .promo-btn {
       font-size: 2rem;
       padding: 8px 14px;
-      background: #2a303a;
+      background: #262c36;
       border-radius: 8px;
     }
   </style>
@@ -263,7 +377,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <div class="title">♟ Ajedrez</div>
+      <div class="title">♟ Ajedrez 3D</div>
       <div id="status" class="status">Turno: Blancas</div>
     </div>
 
@@ -273,6 +387,7 @@
         <option value="ai-med" selected>vs IA (Normal)</option>
         <option value="pvp">2 Jugadores</option>
       </select>
+      <button id="viewBtn">Vista: 3D</button>
       <button id="undoBtn">↩ Deshacer</button>
       <button id="newBtn" class="primary">Nuevo</button>
     </div>
@@ -282,8 +397,10 @@
       <span id="capWhite" class="captured-list"></span>
     </div>
 
-    <div class="board-wrap">
-      <div id="board" class="board"></div>
+    <div id="stage" class="stage view-3d">
+      <div class="board-frame">
+        <div id="board" class="board"></div>
+      </div>
       <div id="promoOverlay" class="promo-overlay">
         <div class="promo-box">
           <p>Elige pieza para coronar</p>
@@ -323,10 +440,13 @@
     let legalMovesForSelected = [];
     let pendingPromotion = null;
     let aiThinking = false;
+    let is3D = true;
 
+    const stageEl = document.getElementById('stage');
     const boardEl = document.getElementById('board');
     const statusEl = document.getElementById('status');
     const modeSelect = document.getElementById('modeSelect');
+    const viewBtn = document.getElementById('viewBtn');
     const capWhiteEl = document.getElementById('capWhite');
     const capBlackEl = document.getElementById('capBlack');
     const promoOverlay = document.getElementById('promoOverlay');
@@ -371,15 +491,9 @@
       return r >= 0 && r < 8 && c >= 0 && c < 8;
     }
 
-    function colorOf(piece) {
-      return piece ? piece[0] : null;
-    }
+    function colorOf(piece) { return piece ? piece[0] : null; }
+    function typeOf(piece)  { return piece ? piece[1] : null; }
 
-    function typeOf(piece) {
-      return piece ? piece[1] : null;
-    }
-
-    // Genera movimientos pseudo-legales (sin filtrar aún si dejan al rey en jaque)
     function getPseudoMoves(s, r, c, includeCastling = true) {
       const piece = s.board[r][c];
       if (!piece) return [];
@@ -397,16 +511,13 @@
         const startRow = color === 'w' ? 6 : 1;
         const promoRow = color === 'w' ? 0 : 7;
 
-        // Avance simple
         if (inBounds(r + dir, c) && !s.board[r + dir][c]) {
           addMove(r + dir, c, { promotion: r + dir === promoRow });
-          // Avance doble inicial
           if (r === startRow && !s.board[r + dir * 2][c]) {
             addMove(r + dir * 2, c, { doublePawn: true });
           }
         }
 
-        // Capturas diagonales y al paso
         for (const dc of [-1, 1]) {
           const nr = r + dir, nc = c + dc;
           if (!inBounds(nr, nc)) continue;
@@ -460,11 +571,9 @@
           }
         }
 
-        // Enroques
         if (includeCastling) {
           const homeRow = color === 'w' ? 7 : 0;
           if (r === homeRow && c === 4 && !isSquareAttacked(s, homeRow, 4, enemy)) {
-            // Corto
             if (s.castling[color + 'K'] &&
                 !s.board[homeRow][5] && !s.board[homeRow][6] &&
                 s.board[homeRow][7] === color + 'R' &&
@@ -472,7 +581,6 @@
                 !isSquareAttacked(s, homeRow, 6, enemy)) {
               addMove(homeRow, 6, { castle: 'K' });
             }
-            // Largo
             if (s.castling[color + 'Q'] &&
                 !s.board[homeRow][3] && !s.board[homeRow][2] && !s.board[homeRow][1] &&
                 s.board[homeRow][0] === color + 'R' &&
@@ -527,7 +635,6 @@
       const type = typeOf(piece);
       let captured = next.board[move.toR][move.toC];
 
-      // Captura al paso
       if (move.isEnPassant) {
         const capRow = color === 'w' ? move.toR + 1 : move.toR - 1;
         captured = next.board[capRow][move.toC];
@@ -542,7 +649,6 @@
       next.board[move.fromR][move.fromC] = null;
       next.board[move.toR][move.toC] = move.promotion ? (color + promoPiece) : piece;
 
-      // Mover torre en enroque
       if (move.castle === 'K') {
         next.board[move.fromR][5] = color + 'R';
         next.board[move.fromR][7] = null;
@@ -551,7 +657,6 @@
         next.board[move.fromR][0] = null;
       }
 
-      // Actualizar derechos de enroque
       if (type === 'K') {
         next.castling[color + 'K'] = false;
         next.castling[color + 'Q'] = false;
@@ -567,7 +672,6 @@
       if (move.toR === 0 && move.toC === 0) next.castling.bQ = false;
       if (move.toR === 0 && move.toC === 7) next.castling.bK = false;
 
-      // Actualizar casilla al paso
       if (move.doublePawn) {
         next.enPassant = { r: (move.fromR + move.toR) / 2, c: move.fromC };
       } else {
@@ -609,7 +713,6 @@
       }
     }
 
-    // IA sencilla basada en material y centro
     function evaluateBoard(s) {
       let score = 0;
       for (let r = 0; r < 8; r++) {
@@ -630,7 +733,6 @@
       if (moves.length === 0) return null;
 
       if (difficulty === 'ai-easy') {
-        // Prioriza capturas ocasionales o jugadas aleatorias
         const captures = moves.filter(m => s.board[m.toR][m.toC] || m.isEnPassant);
         if (captures.length > 0 && Math.random() < 0.6) {
           return captures[Math.floor(Math.random() * captures.length)];
@@ -638,7 +740,6 @@
         return moves[Math.floor(Math.random() * moves.length)];
       }
 
-      // Minimax profundidad 2 con poda alfa-beta
       let bestScore = -Infinity;
       let bestMoves = [];
 
@@ -720,7 +821,6 @@
       if (state.gameOver || aiThinking || pendingPromotion) return;
       if (modeSelect.value !== 'pvp' && state.turn === 'b') return;
 
-      // Si ya hay pieza seleccionada y tocamos un destino legal
       const move = legalMovesForSelected.find(m => m.toR === r && m.toC === c);
       if (move) {
         if (move.promotion) {
@@ -731,7 +831,6 @@
         return;
       }
 
-      // Seleccionar pieza propia
       const clickedPiece = state.board[r][c];
       if (clickedPiece && colorOf(clickedPiece) === state.turn) {
         if (selected && selected.r === r && selected.c === c) {
@@ -790,10 +889,19 @@
           }
 
           if (piece) {
+            const wrap = document.createElement('div');
+            wrap.className = 'piece-wrap';
+
+            const shadow = document.createElement('div');
+            shadow.className = 'piece-shadow';
+
             const pSpan = document.createElement('span');
             pSpan.className = `piece ${colorOf(piece) === 'w' ? 'white' : 'black'}`;
             pSpan.textContent = SYMBOLS[piece];
-            sq.appendChild(pSpan);
+
+            wrap.appendChild(shadow);
+            wrap.appendChild(pSpan);
+            sq.appendChild(wrap);
           }
 
           const legalTarget = legalMovesForSelected.find(m => m.toR === r && m.toC === c);
@@ -808,7 +916,6 @@
         }
       }
 
-      // Actualizar estado superior
       statusEl.className = 'status';
       if (state.gameOver) {
         statusEl.textContent = state.resultText;
@@ -822,10 +929,15 @@
         if (inCheckNow) statusEl.classList.add('check');
       }
 
-      // Piezas capturadas
       capWhiteEl.textContent = state.capturedByWhite.map(p => SYMBOLS[p]).join(' ');
       capBlackEl.textContent = state.capturedByBlack.map(p => SYMBOLS[p]).join(' ');
     }
+
+    viewBtn.addEventListener('click', () => {
+      is3D = !is3D;
+      stageEl.className = `stage ${is3D ? 'view-3d' : 'view-2d'}`;
+      viewBtn.textContent = is3D ? 'Vista: 3D' : 'Vista: 2D';
+    });
 
     document.getElementById('newBtn').addEventListener('click', initGame);
 
