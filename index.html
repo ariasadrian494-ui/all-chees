@@ -3,20 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ajedrez 3D Clásico</title>
+  <title>Ajedrez 3D Real</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #191d24;
-      --border: #2c3340;
+      --bg: #0d1015;
+      --panel: #171b22;
+      --border: #2b3240;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #3b82f6;
-      --wood-frame-1: #3b2314;
-      --wood-frame-2: #24140a;
-      --selected: rgba(250, 204, 21, 0.72);
-      --last-move: rgba(250, 204, 21, 0.34);
-      --check: rgba(220, 38, 38, 0.85);
+      --wood-frame-1: #422716;
+      --wood-frame-2: #241309;
+      --selected: rgba(250, 204, 21, 0.68);
+      --last-move: rgba(250, 204, 21, 0.32);
+      --check: rgba(220, 38, 38, 0.82);
+
+      /* Colores de piezas 3D */
+      --w-top: #fff9ee;
+      --w-mid: #ead5b3;
+      --w-dark: #bfa074;
+      --w-rim: #8e6e46;
+
+      --b-top: #4b5563;
+      --b-mid: #232832;
+      --b-dark: #101318;
+      --b-rim: #050608;
     }
 
     * {
@@ -28,7 +39,7 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 25%, #1d222c 0%, var(--bg) 75%);
+      background: radial-gradient(circle at 50% 20%, #1c222d 0%, var(--bg) 75%);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       min-height: 100dvh;
@@ -37,7 +48,7 @@
       align-items: center;
       justify-content: center;
       padding: 10px;
-      gap: 10px;
+      gap: 9px;
       overflow-x: hidden;
     }
 
@@ -46,7 +57,7 @@
       max-width: 470px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .header {
@@ -58,17 +69,15 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
     .title {
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
     }
 
     .status {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: #93c5fd;
       text-align: right;
@@ -79,8 +88,8 @@
 
     .controls {
       display: grid;
-      grid-template-columns: 1.25fr 0.85fr 0.85fr 0.85fr;
-      gap: 7px;
+      grid-template-columns: 1.25fr 0.8fr 0.8fr 0.8fr 0.8fr;
+      gap: 6px;
     }
 
     button, select {
@@ -88,8 +97,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 6px;
-      font-size: 0.8rem;
+      padding: 8px 5px;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -104,49 +113,47 @@
       color: #fff;
     }
 
-    /* Escenario con perspectiva 3D */
+    /* Escenario 3D */
     .stage {
       width: 100%;
       aspect-ratio: 1 / 1;
-      perspective: 950px;
+      perspective: 900px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 4px;
+      padding: 6px;
     }
 
     .board-frame {
-      width: 96%;
-      height: 96%;
-      padding: 12px;
+      width: 92%;
+      height: 92%;
+      padding: 11px;
       border-radius: 14px;
-      /* Textura de marco de madera */
       background:
         repeating-linear-gradient(
           92deg,
-          rgba(255, 255, 255, 0.03) 0px,
-          rgba(255, 255, 255, 0.03) 2px,
-          rgba(0, 0, 0, 0.12) 2px,
-          rgba(0, 0, 0, 0.12) 6px
+          rgba(255, 255, 255, 0.035) 0px,
+          rgba(255, 255, 255, 0.035) 2px,
+          rgba(0, 0, 0, 0.14) 2px,
+          rgba(0, 0, 0, 0.14) 6px
         ),
         linear-gradient(145deg, var(--wood-frame-1), var(--wood-frame-2));
-      border: 2px solid #59361f;
+      border: 2px solid #633c22;
       box-shadow:
-        0 22px 35px rgba(0, 0, 0, 0.72),
-        0 8px 0 #1a0e07,
-        inset 0 1px 2px rgba(255, 220, 185, 0.25);
+        0 24px 36px rgba(0, 0, 0, 0.78),
+        0 9px 0 #180c05,
+        inset 0 1px 2px rgba(255, 225, 190, 0.25);
       transform-style: preserve-3d;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Inclinación 3D activa */
     .stage.view-3d .board-frame {
-      transform: rotateX(28deg) scale(0.97);
+      transform: rotateX(34deg) rotateZ(var(--yaw, 0deg)) scale(0.94);
     }
 
     .stage.view-2d .board-frame {
-      transform: rotateX(0deg) scale(1);
+      transform: rotateX(0deg) rotateZ(var(--yaw, 0deg)) scale(1);
     }
 
     .board {
@@ -157,9 +164,7 @@
       grid-template-rows: repeat(8, 1fr);
       border: 2px solid #1e1108;
       border-radius: 4px;
-      overflow: hidden;
       transform-style: preserve-3d;
-      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
     }
 
     .sq {
@@ -171,32 +176,30 @@
       transform-style: preserve-3d;
     }
 
-    /* Textura madera clara (arce / roble) */
     .sq.light {
       background:
         repeating-linear-gradient(
           12deg,
-          rgba(160, 110, 60, 0.07) 0px,
-          rgba(160, 110, 60, 0.07) 2px,
+          rgba(160, 110, 60, 0.08) 0px,
+          rgba(160, 110, 60, 0.08) 2px,
           transparent 2px,
           transparent 7px
         ),
-        radial-gradient(circle at 30% 30%, #f3dfc1 0%, #dfc096 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px rgba(92, 58, 28, 0.25);
+        radial-gradient(circle at 30% 30%, #f4e2c6 0%, #dfc096 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
-    /* Textura madera oscura (nogal) */
     .sq.dark {
       background:
         repeating-linear-gradient(
           -14deg,
-          rgba(0, 0, 0, 0.14) 0px,
-          rgba(0, 0, 0, 0.14) 2px,
+          rgba(0, 0, 0, 0.15) 0px,
+          rgba(0, 0, 0, 0.15) 2px,
           rgba(255, 255, 255, 0.03) 2px,
           rgba(255, 255, 255, 0.03) 8px
         ),
-        radial-gradient(circle at 35% 30%, #8b5a34 0%, #5e381c 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 210, 170, 0.15), inset 0 -1px 3px rgba(0, 0, 0, 0.45);
+        radial-gradient(circle at 35% 30%, #8c5a34 0%, #5c361a 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 210, 170, 0.14);
     }
 
     .sq.last::after {
@@ -212,7 +215,6 @@
       position: absolute;
       inset: 0;
       background: var(--selected);
-      box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.6);
       pointer-events: none;
     }
 
@@ -224,86 +226,210 @@
       pointer-events: none;
     }
 
-    /* Piezas con volumen 3D, base y sombra */
-    .piece-wrap {
+    /* Escultura 3D de cada pieza */
+    .p3d {
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 86%;
-      height: 86%;
-      z-index: 3;
+      width: 72%;
+      height: 72%;
+      transform-style: preserve-3d;
       pointer-events: none;
+      z-index: 3;
       transition: transform 0.35s ease;
     }
 
-    /* En modo 3D las piezas se enderezan ligeramente hacia la cámara */
-    .stage.view-3d .piece-wrap {
-      transform: rotateX(-20deg) translateY(-10%);
+    .stage.view-3d .p3d {
+      transform: rotateX(-34deg) rotateZ(calc(var(--yaw, 0deg) * -1)) translateY(-16%);
     }
 
-    .piece-shadow {
+    .stage.view-2d .p3d {
+      transform: rotateX(0deg) rotateZ(calc(var(--yaw, 0deg) * -1)) translateY(-4%);
+    }
+
+    .p3d-shadow {
       position: absolute;
-      bottom: 8%;
-      width: 68%;
-      height: 22%;
+      left: 50%;
+      bottom: -8%;
+      width: 84%;
+      height: 28%;
+      transform: translateX(-50%) rotateX(70deg);
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0) 75%);
-      transform: translateY(3px);
-      z-index: 1;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 75%);
     }
 
-    .piece {
+    .p3d-part {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 1px solid rgba(0, 0, 0, 0.35);
+    }
+
+    /* Paleta blanca vs negra */
+    .p3d.white .p3d-part {
+      background: linear-gradient(90deg, var(--w-dark) 0%, var(--w-top) 45%, var(--w-mid) 78%, var(--w-rim) 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 2px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .p3d.black .p3d-part {
+      background: linear-gradient(90deg, var(--b-rim) 0%, var(--b-top) 35%, var(--b-mid) 72%, var(--b-dark) 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Base común */
+    .p-base {
+      bottom: 4%;
+      width: 74%;
+      height: 18%;
+      border-radius: 50% / 65%;
+    }
+
+    .p-collar {
+      bottom: 18%;
+      width: 56%;
+      height: 11%;
+      border-radius: 50% / 65%;
+    }
+
+    /* Peón */
+    .kind-P .p-stem {
+      bottom: 25%;
+      width: 34%;
+      height: 34%;
+      border-radius: 36% 36% 20% 20%;
+    }
+    .kind-P .p-head {
+      bottom: 54%;
+      width: 44%;
+      height: 30%;
+      border-radius: 50%;
+    }
+
+    /* Torre */
+    .kind-R .p-stem {
+      bottom: 24%;
+      width: 46%;
+      height: 44%;
+      border-radius: 8% 8% 18% 18%;
+    }
+    .kind-R .p-crown {
+      bottom: 65%;
+      width: 58%;
+      height: 18%;
+      border-radius: 6px;
+      clip-path: polygon(0% 100%, 0% 0%, 24% 0%, 24% 45%, 38% 45%, 38% 0%, 62% 0%, 62% 45%, 76% 45%, 76% 0%, 100% 0%, 100% 100%);
+    }
+
+    /* Caballo */
+    .kind-N .p-stem {
+      bottom: 24%;
+      width: 44%;
+      height: 24%;
+      border-radius: 22%;
+    }
+    .kind-N .p-head {
+      bottom: 42%;
+      width: 54%;
+      height: 44%;
+      border-radius: 48% 55% 18% 25%;
+      clip-path: polygon(15% 100%, 12% 48%, 35% 10%, 72% 4%, 96% 28%, 84% 48%, 62% 46%, 68% 100%);
+    }
+
+    /* Alfil */
+    .kind-B .p-stem {
+      bottom: 25%;
+      width: 38%;
+      height: 36%;
+      border-radius: 40% 40% 18% 18%;
+    }
+    .kind-B .p-head {
+      bottom: 55%;
+      width: 44%;
+      height: 32%;
+      border-radius: 55% 55% 42% 42%;
+    }
+    .kind-B .p-tip {
+      bottom: 84%;
+      width: 16%;
+      height: 11%;
+      border-radius: 50%;
+    }
+
+    /* Reina */
+    .kind-Q .p-stem {
+      bottom: 25%;
+      width: 42%;
+      height: 44%;
+      border-radius: 35% 35% 18% 18%;
+    }
+    .kind-Q .p-crown {
+      bottom: 65%;
+      width: 58%;
+      height: 20%;
+      border-radius: 4px 4px 12px 12px;
+      clip-path: polygon(0% 100%, 0% 25%, 20% 60%, 38% 10%, 50% 55%, 62% 10%, 80% 60%, 100% 25%, 100% 100%);
+    }
+    .kind-Q .p-tip {
+      bottom: 84%;
+      width: 18%;
+      height: 12%;
+      border-radius: 50%;
+    }
+
+    /* Rey */
+    .kind-K .p-stem {
+      bottom: 25%;
+      width: 44%;
+      height: 46%;
+      border-radius: 32% 32% 18% 18%;
+    }
+    .kind-K .p-crown {
+      bottom: 67%;
+      width: 54%;
+      height: 14%;
+      border-radius: 6px;
+    }
+    .kind-K .p-cross-v {
+      bottom: 78%;
+      width: 14%;
+      height: 20%;
+      border-radius: 2px;
+    }
+    .kind-K .p-cross-h {
+      bottom: 85%;
+      width: 34%;
+      height: 10%;
+      border-radius: 2px;
+    }
+
+    /* Miniaturas 3D para coronación */
+    .promo-mini {
       position: relative;
-      z-index: 2;
-      font-size: clamp(26px, 8.2vw, 42px);
-      line-height: 1;
-      font-weight: 400;
-    }
-
-    /* Acabado marfil esculpido para blancas */
-    .piece.white {
-      background: linear-gradient(180deg, #ffffff 15%, #efe3ce 65%, #cbb593 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter:
-        drop-shadow(0 1px 0 #7a5c3c)
-        drop-shadow(0 2px 1px rgba(0, 0, 0, 0.65));
-    }
-
-    /* Acabado ébano pulido para negras */
-    .piece.black {
-      background: linear-gradient(180deg, #4b5563 0%, #1f242d 48%, #090b0e 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter:
-        drop-shadow(0 1px 0 rgba(255, 255, 255, 0.25))
-        drop-shadow(0 2px 2px rgba(0, 0, 0, 0.8));
+      width: 46px;
+      height: 46px;
+      display: inline-block;
     }
 
     .hint-dot {
-      width: 30%;
-      height: 30%;
+      width: 28%;
+      height: 28%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(30, 41, 59, 0.55) 100%);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(30, 41, 59, 0.6) 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
       z-index: 4;
       pointer-events: none;
     }
 
     .hint-ring {
       position: absolute;
-      inset: 9%;
-      border: 3.5px solid rgba(239, 68, 68, 0.85);
+      inset: 8%;
+      border: 3.5px solid rgba(239, 68, 68, 0.88);
       border-radius: 50%;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
       z-index: 4;
       pointer-events: none;
     }
 
     .coord {
       position: absolute;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 800;
       opacity: 0.78;
       pointer-events: none;
@@ -323,16 +449,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       min-height: 34px;
     }
 
     .captured-list {
-      letter-spacing: 1px;
-      font-size: 1rem;
+      letter-spacing: 2px;
+      font-size: 0.95rem;
     }
 
-    /* Modal de coronación */
     .promo-overlay {
       position: absolute;
       inset: 0;
@@ -352,7 +477,6 @@
       border-radius: 12px;
       padding: 14px;
       text-align: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
     }
 
     .promo-box p {
@@ -367,10 +491,12 @@
     }
 
     .promo-btn {
-      font-size: 2rem;
-      padding: 8px 14px;
-      background: #262c36;
+      padding: 8px 10px;
+      background: #252b36;
       border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   </style>
 </head>
@@ -387,8 +513,9 @@
         <option value="ai-med" selected>vs IA (Normal)</option>
         <option value="pvp">2 Jugadores</option>
       </select>
-      <button id="viewBtn">Vista: 3D</button>
-      <button id="undoBtn">↩ Deshacer</button>
+      <button id="viewBtn">3D</button>
+      <button id="rotBtn">↻ Girar</button>
+      <button id="undoBtn">↩</button>
       <button id="newBtn" class="primary">Nuevo</button>
     </div>
 
@@ -397,7 +524,7 @@
       <span id="capWhite" class="captured-list"></span>
     </div>
 
-    <div id="stage" class="stage view-3d">
+    <div id="stage" class="stage view-3d" style="--yaw: 0deg;">
       <div class="board-frame">
         <div id="board" class="board"></div>
       </div>
@@ -441,16 +568,41 @@
     let pendingPromotion = null;
     let aiThinking = false;
     let is3D = true;
+    let yaw = 0;
 
     const stageEl = document.getElementById('stage');
     const boardEl = document.getElementById('board');
     const statusEl = document.getElementById('status');
     const modeSelect = document.getElementById('modeSelect');
     const viewBtn = document.getElementById('viewBtn');
+    const rotBtn = document.getElementById('rotBtn');
     const capWhiteEl = document.getElementById('capWhite');
     const capBlackEl = document.getElementById('capBlack');
     const promoOverlay = document.getElementById('promoOverlay');
     const promoChoices = document.getElementById('promoChoices');
+
+    function createPiece3D(pieceCode, extraClass = '') {
+      const sideClass = pieceCode[0] === 'w' ? 'white' : 'black';
+      const kind = pieceCode[1];
+      const el = document.createElement('div');
+      el.className = `p3d ${sideClass} kind-${kind} ${extraClass}`.trim();
+
+      const parts = ['p3d-shadow', 'p3d-part p-base', 'p3d-part p-collar'];
+      if (kind === 'P') parts.push('p3d-part p-stem', 'p3d-part p-head');
+      if (kind === 'R') parts.push('p3d-part p-stem', 'p3d-part p-crown');
+      if (kind === 'N') parts.push('p3d-part p-stem', 'p3d-part p-head');
+      if (kind === 'B') parts.push('p3d-part p-stem', 'p3d-part p-head', 'p3d-part p-tip');
+      if (kind === 'Q') parts.push('p3d-part p-stem', 'p3d-part p-crown', 'p3d-part p-tip');
+      if (kind === 'K') parts.push('p3d-part p-stem', 'p3d-part p-crown', 'p3d-part p-cross-v', 'p3d-part p-cross-h');
+
+      parts.forEach(cls => {
+        const div = document.createElement('div');
+        div.className = cls;
+        el.appendChild(div);
+      });
+
+      return el;
+    }
 
     function cloneState(s) {
       return {
@@ -805,7 +957,10 @@
       ['Q', 'R', 'B', 'N'].forEach(type => {
         const btn = document.createElement('button');
         btn.className = 'promo-btn';
-        btn.innerHTML = `<span class="piece ${color === 'w' ? 'white' : 'black'}">${SYMBOLS[color + type]}</span>`;
+        const wrap = document.createElement('div');
+        wrap.className = 'promo-mini';
+        wrap.appendChild(createPiece3D(color + type));
+        btn.appendChild(wrap);
         btn.onclick = () => {
           promoOverlay.classList.remove('active');
           const m = pendingPromotion;
@@ -889,19 +1044,7 @@
           }
 
           if (piece) {
-            const wrap = document.createElement('div');
-            wrap.className = 'piece-wrap';
-
-            const shadow = document.createElement('div');
-            shadow.className = 'piece-shadow';
-
-            const pSpan = document.createElement('span');
-            pSpan.className = `piece ${colorOf(piece) === 'w' ? 'white' : 'black'}`;
-            pSpan.textContent = SYMBOLS[piece];
-
-            wrap.appendChild(shadow);
-            wrap.appendChild(pSpan);
-            sq.appendChild(wrap);
+            sq.appendChild(createPiece3D(piece));
           }
 
           const legalTarget = legalMovesForSelected.find(m => m.toR === r && m.toC === c);
@@ -936,7 +1079,12 @@
     viewBtn.addEventListener('click', () => {
       is3D = !is3D;
       stageEl.className = `stage ${is3D ? 'view-3d' : 'view-2d'}`;
-      viewBtn.textContent = is3D ? 'Vista: 3D' : 'Vista: 2D';
+      viewBtn.textContent = is3D ? '3D' : '2D';
+    });
+
+    rotBtn.addEventListener('click', () => {
+      yaw = (yaw + 45) % 360;
+      stageEl.style.setProperty('--yaw', `${yaw}deg`);
     });
 
     document.getElementById('newBtn').addEventListener('click', initGame);
