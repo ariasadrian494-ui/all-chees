@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ajedrez 3D — Temas y Referencias</title>
+  <title>Ajedrez 3D / 2D — Temas y Referencias</title>
   <style>
     :root {
       --bg-a: #1b2028;
       --bg-b: #0b0d11;
-      --panel: rgba(23, 27, 35, 0.9);
+      --panel: rgba(23, 27, 35, 0.92);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -22,24 +22,24 @@
       --tilt: rotateX(28deg);
     }
 
-    /* 1. CRISTAL ELÉCTRICO (Ref. 1) */
+    /* 1. CRISTAL ELÉCTRICO */
     body[data-theme="crystal"] {
       --bg-a: #0c2438;
       --bg-b: #040b12;
-      --panel: rgba(12, 34, 54, 0.82);
+      --panel: rgba(12, 34, 54, 0.84);
       --border: rgba(125, 211, 252, 0.35);
       --text: #f0f9ff;
       --muted: #7dd3fc;
       --accent: #0284c7;
       --frame-bg: linear-gradient(145deg, rgba(186, 230, 253, 0.45), rgba(14, 116, 144, 0.25));
       --frame-border: rgba(186, 230, 253, 0.75);
-      --sq-light: linear-gradient(145deg, rgba(240, 249, 255, 0.85), rgba(147, 197, 253, 0.55));
-      --sq-dark: linear-gradient(145deg, rgba(14, 165, 233, 0.65), rgba(15, 23, 42, 0.82));
+      --sq-light: linear-gradient(145deg, rgba(240, 249, 255, 0.88), rgba(147, 197, 253, 0.58));
+      --sq-dark: linear-gradient(145deg, rgba(14, 165, 233, 0.68), rgba(15, 23, 42, 0.85));
       --coord-light: #0369a1;
       --coord-dark: #e0f2fe;
     }
 
-    /* 2. MADERA DE OLIVO (Ref. 2) */
+    /* 2. MADERA DE OLIVO */
     body[data-theme="olive"] {
       --bg-a: #29231d;
       --bg-b: #120f0c;
@@ -56,7 +56,7 @@
       --coord-dark: #e8cfa9;
     }
 
-    /* 3. MESA DE ESTUDIO 3D (Ref. 3) */
+    /* 3. MESA DE ESTUDIO 3D */
     body[data-theme="studio"] {
       --bg-a: #5c3b20;
       --bg-b: #2a190c;
@@ -179,7 +179,7 @@
       border: 1.5px solid var(--frame-border);
       box-shadow: 0 24px 38px rgba(0, 0, 0, 0.68), 0 8px 0 rgba(0, 0, 0, 0.45);
       transform-style: preserve-3d;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, box-shadow 0.35s ease;
     }
 
     .stage.view-3d .board-frame {
@@ -188,6 +188,8 @@
 
     .stage.view-2d .board-frame {
       transform: rotateX(0deg) scale(1);
+      padding: 14px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.22);
     }
 
     .board {
@@ -211,12 +213,21 @@
 
     .sq.light {
       background: var(--sq-light);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48);
     }
 
     .sq.dark {
       background: var(--sq-dark);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* En Vista 2D las casillas ganan un micro-bisel más nítido */
+    .stage.view-2d .sq.light {
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .stage.view-2d .sq.dark {
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 2px rgba(0, 0, 0, 0.28);
     }
 
     .sq.last::after {
@@ -232,6 +243,7 @@
       position: absolute;
       inset: 0;
       background: rgba(250, 204, 21, 0.68);
+      box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.55);
       pointer-events: none;
     }
 
@@ -251,11 +263,17 @@
       justify-content: center;
       z-index: 4;
       pointer-events: none;
-      transition: transform 0.25s ease;
+      transition: transform 0.24s ease;
     }
 
     .stage.view-3d .piece-box {
       transform: rotateX(-22deg) translateY(-11%);
+    }
+
+    .stage.view-2d .piece-box {
+      width: 92%;
+      height: 92%;
+      transform: translateY(-2%);
     }
 
     .sq.selected .piece-box {
@@ -263,7 +281,7 @@
     }
 
     .stage.view-2d .sq.selected .piece-box {
-      transform: translateY(-7%) scale(1.08);
+      transform: translateY(-6%) scale(1.1);
     }
 
     .piece-svg {
@@ -273,11 +291,15 @@
       filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
     }
 
+    .stage.view-2d .piece-svg {
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.42));
+    }
+
     .hint-dot {
       width: 28%;
       height: 28%;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
       z-index: 5;
       pointer-events: none;
@@ -286,17 +308,18 @@
     .hint-ring {
       position: absolute;
       inset: 9%;
-      border: 3px solid rgba(239, 68, 68, 0.9);
+      border: 3px solid rgba(239, 68, 68, 0.92);
       border-radius: 50%;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
       z-index: 5;
       pointer-events: none;
     }
 
     .coord {
       position: absolute;
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 800;
-      opacity: 0.78;
+      opacity: 0.82;
       pointer-events: none;
       z-index: 2;
     }
@@ -407,7 +430,7 @@
 
   <div class="container">
     <div class="header">
-      <div class="title">♟ Ajedrez 3D</div>
+      <div class="title">♟ Ajedrez 3D / 2D</div>
       <div id="status" class="status">Turno: Blancas</div>
     </div>
 
@@ -470,12 +493,14 @@
     ];
 
     let currentTheme = 'crystal';
+    let is3D = true;
 
     function getThemeFills(isWhite) {
       if (currentTheme === 'olive') {
         return {
           fill: isWhite ? 'url(#oliveW)' : 'url(#oliveB)',
           stroke: isWhite ? '#5c3210' : '#05070a',
+          shine: isWhite ? 'rgba(255,248,230,0.72)' : 'rgba(255,255,255,0.2)',
           spark: false
         };
       }
@@ -483,21 +508,28 @@
         return {
           fill: isWhite ? 'url(#studW)' : 'url(#studB)',
           stroke: isWhite ? '#6e5c42' : '#050505',
+          shine: isWhite ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.22)',
           spark: false
         };
       }
       return {
         fill: isWhite ? 'url(#crysW)' : 'url(#crysB)',
         stroke: isWhite ? '#0284c7' : '#38bdf8',
+        shine: isWhite ? 'rgba(255,255,255,0.92)' : 'rgba(186,230,253,0.55)',
         spark: true
       };
     }
 
-    function getPieceSVG(code) {
+    // Detalle extra en Vista 2D (anillos torneados, costuras y reflejos finos)
+    function getPieceSVG(code, detailed2D = false) {
       const isWhite = code[0] === 'w';
       const kind = code[1];
-      const { fill, stroke, spark } = getThemeFills(isWhite);
+      const { fill, stroke, shine, spark } = getThemeFills(isWhite);
       const glow = spark ? `<path d="M36 52 L48 44 L44 34 L58 24" fill="none" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>` : '';
+      const extra2D = detailed2D ? `
+        <ellipse cx="50" cy="82" rx="22" ry="3.2" fill="none" stroke="${shine}" stroke-width="1.4" opacity="0.85"/>
+        <line x1="36" y1="74" x2="64" y2="74" stroke="${shine}" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
+      ` : '';
 
       const base = `
         <ellipse cx="50" cy="91" rx="30" ry="6" fill="rgba(0,0,0,0.38)"/>
@@ -506,20 +538,20 @@
 
       let body = '';
       if (kind === 'P') {
-        body = `<path d="M34 80 C36 66, 41 55, 42 46 L58 46 C59 55, 64 66, 66 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="50" cy="31" r="13.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+        body = `<path d="M34 80 C36 66, 41 55, 42 46 L58 46 C59 55, 64 66, 66 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="50" cy="31" r="13.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` + (detailed2D ? `<path d="M43 24 A8 8 0 0 1 53 20" fill="none" stroke="${shine}" stroke-width="1.8" stroke-linecap="round"/>` : '');
       } else if (kind === 'R') {
-        body = `<path d="M32 80 L35 42 L65 42 L68 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M29 42 L29 24 L37 24 L37 31 L45 31 L45 24 L55 24 L55 31 L63 31 L63 24 L71 24 L71 42 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+        body = `<path d="M32 80 L35 42 L65 42 L68 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M29 42 L29 24 L37 24 L37 31 L45 31 L45 24 L55 24 L55 31 L63 31 L63 24 L71 24 L71 42 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` + (detailed2D ? `<line x1="36" y1="48" x2="64" y2="48" stroke="${shine}" stroke-width="1.5" opacity="0.75"/>` : '');
       } else if (kind === 'N') {
-        body = `<path d="M31 80 C32 67, 36 58, 41 50 C34 48, 28 43, 29 36 C30 28, 39 21, 45 16 L47 11 L53 16 C63 18, 72 28, 71 44 C70 57, 65 68, 68 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="41" cy="29" r="2.2" fill="${stroke}"/>`;
+        body = `<path d="M31 80 C32 67, 36 58, 41 50 C34 48, 28 43, 29 36 C30 28, 39 21, 45 16 L47 11 L53 16 C63 18, 72 28, 71 44 C70 57, 65 68, 68 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="41" cy="29" r="2.2" fill="${stroke}"/>` + (detailed2D ? `<path d="M54 22 C60 28, 63 39, 62 53" fill="none" stroke="${shine}" stroke-width="1.8" stroke-linecap="round"/>` : '');
       } else if (kind === 'B') {
-        body = `<path d="M32 80 C34 65, 40 54, 41 46 L59 46 C60 54, 66 65, 68 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M50 17 C36 25, 35 39, 42 45 L58 45 C65 39, 64 25, 50 17 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="50" cy="12" r="4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+        body = `<path d="M32 80 C34 65, 40 54, 41 46 L59 46 C60 54, 66 65, 68 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M50 17 C36 25, 35 39, 42 45 L58 45 C65 39, 64 25, 50 17 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="50" cy="12" r="4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` + (detailed2D ? `<path d="M46 28 L54 36 M54 28 L46 36" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>` : '');
       } else if (kind === 'Q') {
-        body = `<path d="M31 80 C34 64, 39 52, 40 43 L60 43 C61 52, 66 64, 69 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M27 25 L36 42 L43 22 L50 41 L57 22 L64 42 L73 25 L67 45 L33 45 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="50" cy="14" r="3.5" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+        body = `<path d="M31 80 C34 64, 39 52, 40 43 L60 43 C61 52, 66 64, 69 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M27 25 L36 42 L43 22 L50 41 L57 22 L64 42 L73 25 L67 45 L33 45 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="50" cy="14" r="3.5" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>` + (detailed2D ? `<circle cx="27" cy="22" r="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><circle cx="73" cy="22" r="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>` : '');
       } else if (kind === 'K') {
-        body = `<path d="M31 80 C34 63, 39 51, 40 42 L60 42 C61 51, 66 63, 69 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M32 42 C29 31, 37 22, 50 22 C63 22, 71 31, 68 42 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M47 9 H53 V14 H58 V19 H53 V23 H47 V19 H42 V14 H47 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+        body = `<path d="M31 80 C34 63, 39 51, 40 42 L60 42 C61 51, 66 63, 69 80 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M32 42 C29 31, 37 22, 50 22 C63 22, 71 31, 68 42 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M47 9 H53 V14 H58 V19 H53 V23 H47 V19 H42 V14 H47 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>` + (detailed2D ? `<path d="M39 28 C44 25, 56 25, 61 28" fill="none" stroke="${shine}" stroke-width="1.7" stroke-linecap="round"/>` : '');
       }
 
-      return `<svg class="piece-svg" viewBox="0 0 100 100" aria-hidden="true">${base}${body}${glow}</svg>`;
+      return `<svg class="piece-svg" viewBox="0 0 100 100" aria-hidden="true">${base}${body}${extra2D}${glow}</svg>`;
     }
 
     let state = null;
@@ -528,7 +560,6 @@
     let legalMovesForSelected = [];
     let pendingPromotion = null;
     let aiThinking = false;
-    let is3D = true;
 
     const stageEl = document.getElementById('stage');
     const boardEl = document.getElementById('board');
@@ -807,7 +838,7 @@
       ['Q', 'R', 'B', 'N'].forEach(type => {
         const btn = document.createElement('button');
         btn.className = 'promo-btn';
-        btn.innerHTML = getPieceSVG(color + type);
+        btn.innerHTML = getPieceSVG(color + type, !is3D);
         btn.onclick = () => {
           promoOverlay.classList.remove('active');
           const m = pendingPromotion;
@@ -841,6 +872,7 @@
       const files = ['a','b','c','d','e','f','g','h'];
       const whiteCheck = isInCheck(state, 'w');
       const blackCheck = isInCheck(state, 'b');
+      const detailed2D = !is3D;
 
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
@@ -857,7 +889,7 @@
           if (piece) {
             const box = document.createElement('div');
             box.className = 'piece-box';
-            box.innerHTML = getPieceSVG(piece);
+            box.innerHTML = getPieceSVG(piece, detailed2D);
             sq.appendChild(box);
           }
 
@@ -897,6 +929,7 @@
       is3D = !is3D;
       stageEl.className = `stage ${is3D ? 'view-3d' : 'view-2d'}`;
       viewBtn.textContent = is3D ? '3D' : '2D';
+      render();
     });
 
     document.getElementById('newBtn').addEventListener('click', initGame);
